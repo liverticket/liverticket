@@ -1,4 +1,7 @@
 "use client";
+
+import CheckoutContactPhone from "@/components/CheckoutContactPhone";
+import { isValidContactPhone } from "@/lib/contact-phone.mjs";
 import { refreshStoredCart } from "@/lib/stored-cart";
 import { formatEventTime } from "@/lib/event-date.mjs";
 
@@ -43,6 +46,7 @@ export default function CarritoPage() {
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [isPaying, setIsPaying] = useState(false);
   const [openItems, setOpenItems] = useState({});
+  const [contactPhone, setContactPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
 
   async function loadGuestCart() {
@@ -221,6 +225,11 @@ export default function CarritoPage() {
       return;
     }
 
+    if (!isValidContactPhone(currentUser?.phone) && !isValidContactPhone(contactPhone)) {
+      alert("Ingresa un teléfono de contacto de 9 dígitos.");
+      return;
+    }
+
     try {
       setIsPaying(true);
 
@@ -232,6 +241,7 @@ export default function CarritoPage() {
         body: JSON.stringify({
           cartItems,
           guestEmail: currentUser?.id ? undefined : guestEmail.trim(),
+          contactPhone,
         }),
       });
 
@@ -448,6 +458,10 @@ export default function CarritoPage() {
                 <span>Total</span>
                 <strong>{formatPrice(total)}</strong>
               </div>
+
+              {!isValidContactPhone(currentUser?.phone) && (
+                <CheckoutContactPhone value={contactPhone} onChange={setContactPhone} />
+              )}
 
               <button
                 type="button"

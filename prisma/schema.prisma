@@ -250,6 +250,7 @@ model Order {
   rawResponse       Json?
 
   buyerEmail        String?
+  buyerPhone        String?
   accessToken       String?     @unique
 
   userId            String?

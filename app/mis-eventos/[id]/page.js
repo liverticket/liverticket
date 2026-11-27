@@ -246,23 +246,29 @@ export default function MyEventDetailPage() {
                   </div>
                 </div>
 
-                {!event.canViewAttendees ? (
-                  <div className="myEventPrivacyBox">
-                    El detalle de asistentes ya no está disponible.
-                  </div>
-                ) : allAttendees.length === 0 ? (
+                {allAttendees.length === 0 ? (
                   <div className="myEventPrivacyBox">Aún no hay entradas emitidas.</div>
                 ) : (
                   <div className="myEventAttendeeTable">
                     <div className="myEventAttendeeHead">
                       <span>Asistente</span>
+                      <span>Contacto de compra</span>
                       <span>Tipo</span>
                       <span>Código</span>
                       <span>Acción</span>
                     </div>
                     {allAttendees.map((attendee) => (
                       <div className="myEventAttendeeRow" key={attendee.id}>
-                        <span>{attendee.attendeeName}</span>
+                        <div className="myEventAttendeeDetails">
+                          <strong>{attendee.attendeeName}</strong>
+                          <span>
+                            {attendee.attendeeDocumentType} {attendee.attendeeDocumentNumber}
+                          </span>
+                        </div>
+                        <div className="myEventAttendeeDetails">
+                          <span>Correo: {attendee.buyerEmail || "Sin registro"}</span>
+                          <span>Teléfono: {attendee.buyerPhone || "Sin registro"}</span>
+                        </div>
                         <span>{attendee.ticketType}</span>
                         <span>{attendee.code}</span>
                         <Link

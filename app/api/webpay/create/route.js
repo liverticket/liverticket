@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "../../../../lib/prisma";
 import { getCurrentUser } from "../../../../lib/auth";
 import { getWebpayTx } from "../../../../lib/transbank";
+import { isValidContactPhone } from "@/lib/contact-phone.mjs";
 
 function makeBuyOrder() {
   return `LT-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
@@ -20,13 +21,24 @@ export async function POST(request) {
     const user = await getCurrentUser();
     const body = await request.json();
 
-    const { cartItems, guestEmail } = body;
+    const { cartItems, guestEmail, contactPhone } = body;
 
     const buyerEmail = user?.email || String(guestEmail || "").trim().toLowerCase();
 
     if (!buyerEmail || !isValidEmail(buyerEmail)) {
       return NextResponse.json(
         { error: "Debes ingresar un correo válido para recibir tus entradas." },
+        { status: 400 }
+      );
+    }
+
+    const buyerPhone = String(
+      isValidContactPhone(user?.phone) ? user.phone : contactPhone ?? ""
+    ).trim();
+
+    if (!isValidContactPhone(buyerPhone)) {
+      return NextResponse.json(
+        { error: "Ingresa un teléfono de contacto de 9 dígitos.", code: "INVALID_CONTACT_PHONE" },
         { status: 400 }
       );
     }
@@ -140,6 +152,7 @@ export async function POST(request) {
         status: "PENDING",
         paymentMethod: "webpay",
         buyerEmail,
+        buyerPhone,
         userId: user?.id || null,
         items: {
           create: normalizedItems.map((item) => ({

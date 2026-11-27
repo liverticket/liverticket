@@ -1,4 +1,7 @@
 "use client";
+
+import CheckoutContactPhone from "@/components/CheckoutContactPhone";
+import { isValidContactPhone } from "@/lib/contact-phone.mjs";
 import { refreshStoredCart } from "@/lib/stored-cart";
 import { isEventFinished } from "@/lib/event-date.mjs";
 
@@ -108,6 +111,7 @@ export default function EventoDetallePage() {
   const [attendeeName, setAttendeeName] = useState("");
   const [documentType, setDocumentType] = useState("RUT");
   const [documentNumber, setDocumentNumber] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [isPaying, setIsPaying] = useState(false);
 
@@ -387,6 +391,11 @@ export default function EventoDetallePage() {
       return;
     }
 
+    if (!isValidContactPhone(currentUser?.phone) && !isValidContactPhone(contactPhone)) {
+      alert("Ingresa un teléfono de contacto de 9 dígitos.");
+      return;
+    }
+
     try {
       setIsPaying(true);
 
@@ -398,6 +407,7 @@ export default function EventoDetallePage() {
         body: JSON.stringify({
           cartItems: eventCartItems,
           guestEmail: currentUser?.id ? undefined : guestEmail.trim(),
+          contactPhone,
         }),
       });
 
@@ -733,6 +743,10 @@ export default function EventoDetallePage() {
                           </div>
                         </div>
                       </div>
+                    )}
+
+                    {!eventFinished && !isValidContactPhone(currentUser?.phone) && (
+                      <CheckoutContactPhone value={contactPhone} onChange={setContactPhone} />
                     )}
 
                     <div className="eventTotalRow">

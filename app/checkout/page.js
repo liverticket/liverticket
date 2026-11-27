@@ -1,4 +1,7 @@
 "use client";
+
+import CheckoutContactPhone from "@/components/CheckoutContactPhone";
+import { isValidContactPhone } from "@/lib/contact-phone.mjs";
 import { refreshStoredCart } from "@/lib/stored-cart";
 import { formatEventTime } from "@/lib/event-date.mjs";
 
@@ -158,6 +161,7 @@ function CheckoutContent() {
 
   const [cartItems, setCartItems] = useState([]);
   const [isPaying, setIsPaying] = useState(false);
+  const [contactPhone, setContactPhone] = useState("");
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
 
@@ -390,6 +394,11 @@ function CheckoutContent() {
       return;
     }
 
+    if (!isValidContactPhone(currentUser?.phone) && !isValidContactPhone(contactPhone)) {
+      alert("Ingresa un teléfono de contacto de 9 dígitos.");
+      return;
+    }
+
     try {
       setIsPaying(true);
 
@@ -398,13 +407,13 @@ function CheckoutContent() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ cartItems: eventCartItems }),
+        body: JSON.stringify({ cartItems: eventCartItems, contactPhone }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 400 && currentUser?.id) {
+        if (res.status === 400 && data?.code !== "INVALID_CONTACT_PHONE" && currentUser?.id) {
           saveCart(currentUser.id, []);
           setCartItems([]);
         }
@@ -714,6 +723,10 @@ function CheckoutContent() {
                       <span>Total</span>
                       <strong>{formatPrice(total)}</strong>
                     </div>
+
+                    {currentUser?.id && !isValidContactPhone(currentUser?.phone) && (
+                      <CheckoutContactPhone value={contactPhone} onChange={setContactPhone} />
+                    )}
 
                     <button
                       type="button"

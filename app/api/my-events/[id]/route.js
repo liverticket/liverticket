@@ -1,4 +1,3 @@
-import { addCalendarDays, chileToday } from "@/lib/event-date.mjs";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,7 +22,14 @@ export async function GET(request, context) {
         tickets: {
           include: {
             ticketType: true,
-            order: true,
+            order: {
+              select: {
+                buyOrder: true,
+                buyerEmail: true,
+                buyerPhone: true,
+                user: { select: { email: true, phone: true } },
+              },
+            },
           },
           orderBy: {
             createdAt: "desc",
@@ -38,10 +44,6 @@ export async function GET(request, context) {
         { status: 404 }
       );
     }
-
-    const eventEndLimit = addCalendarDays(event.date, 7);
-
-    const canViewAttendees = chileToday() <= eventEndLimit;
 
     const validTickets = event.tickets.filter(
       (ticket) => ticket.status !== "CANCELLED"
@@ -81,21 +83,21 @@ export async function GET(request, context) {
       };
     });
 
-    const attendees = canViewAttendees
-      ? validTickets.map((ticket) => ({
-          id: ticket.id,
-          attendeeName: ticket.attendeeName,
-          attendeeDocumentType: ticket.attendeeDocumentType,
-          attendeeDocumentNumber: ticket.attendeeDocumentNumber,
-          ticketType: ticket.ticketType?.name || "Ticket",
-          status: ticket.status,
-          pricePaid: ticket.pricePaid || 0,
-          code: ticket.code,
-          qrToken: ticket.qrToken,
-          orderNumber: ticket.order?.buyOrder || null,
-          createdAt: ticket.createdAt,
-        }))
-      : [];
+    const attendees = validTickets.map((ticket) => ({
+      id: ticket.id,
+      attendeeName: ticket.attendeeName,
+      attendeeDocumentType: ticket.attendeeDocumentType,
+      attendeeDocumentNumber: ticket.attendeeDocumentNumber,
+      buyerEmail: ticket.order?.buyerEmail || ticket.order?.user?.email || null,
+      buyerPhone: ticket.order?.buyerPhone || ticket.order?.user?.phone || null,
+      ticketType: ticket.ticketType?.name || "Ticket",
+      status: ticket.status,
+      pricePaid: ticket.pricePaid || 0,
+      code: ticket.code,
+      qrToken: ticket.qrToken,
+      orderNumber: ticket.order?.buyOrder || null,
+      createdAt: ticket.createdAt,
+    }));
 
     return NextResponse.json({
       event: {
@@ -116,8 +118,6 @@ export async function GET(request, context) {
         ticketTypes: event.ticketTypes,
         salesByTicketType,
         attendees,
-        canViewAttendees,
-        attendeesVisibleUntil: eventEndLimit,
       },
     });
   } catch (error) {
