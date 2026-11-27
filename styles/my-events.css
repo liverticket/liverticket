@@ -352,6 +352,9 @@
 }
 
 .myEventAttendeeTable {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.8fr) minmax(0, 0.8fr) minmax(0, 0.8fr) auto;
+  column-gap: 12px;
   overflow: hidden;
   border-radius: 14px;
   border: 1px solid #e6e6e6;
@@ -360,8 +363,8 @@
 .myEventAttendeeHead,
 .myEventAttendeeRow {
   display: grid;
-  grid-template-columns: 1.3fr 1.8fr 0.8fr 0.8fr auto;
-  gap: 12px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   padding: 12px 14px;
   font-size: 13px;
 }
@@ -388,6 +391,7 @@
   background: #fff;
   color: #333;
   border-top: 1px solid #ececec;
+  overflow-wrap: anywhere;
 }
 
 .myEventAttendeeDetails {
@@ -397,6 +401,10 @@
 }
 
 @media (max-width: 700px) {
+  .myEventAttendeeTable {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .myEventAttendeeHead {
     display: block;
   }
@@ -407,6 +415,7 @@
 
   .myEventAttendeeRow {
     grid-template-columns: 1fr;
+    row-gap: 12px;
   }
 }
 
