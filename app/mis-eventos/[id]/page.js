@@ -33,6 +33,7 @@ export default function MyEventDetailPage() {
   const params = useParams();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [ticketTypeFilter, setTicketTypeFilter] = useState("");
 
   useEffect(() => {
     async function loadEvent() {
@@ -69,6 +70,12 @@ export default function MyEventDetailPage() {
   const producerTotal = subtotal - serviceFee;
 
   const allAttendees = event?.attendees || [];
+  const issuedTicketTypes = [...new Set(allAttendees.map((attendee) => attendee.ticketType))]
+    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+  const selectedTicketType = issuedTicketTypes.includes(ticketTypeFilter) ? ticketTypeFilter : "";
+  const visibleAttendees = selectedTicketType
+    ? allAttendees.filter((attendee) => attendee.ticketType === selectedTicketType)
+    : allAttendees;
 
   const usedAttendees =
     allAttendees.filter((attendee) =>
@@ -253,11 +260,21 @@ export default function MyEventDetailPage() {
                     <div className="myEventAttendeeHead">
                       <span>Asistente</span>
                       <span>Contacto de compra</span>
-                      <span>Tipo</span>
+                      <select
+                        className="myEventTicketTypeFilter"
+                        aria-label="Filtrar por tipo de entrada"
+                        value={selectedTicketType}
+                        onChange={(event) => setTicketTypeFilter(event.target.value)}
+                      >
+                        <option value="">Tipo: todos</option>
+                        {issuedTicketTypes.map((type) => (
+                          <option key={type} value={type}>{type}</option>
+                        ))}
+                      </select>
                       <span>Código</span>
                       <span>Acción</span>
                     </div>
-                    {allAttendees.map((attendee) => (
+                    {visibleAttendees.map((attendee) => (
                       <div className="myEventAttendeeRow" key={attendee.id}>
                         <div className="myEventAttendeeDetails">
                           <strong>{attendee.attendeeName}</strong>
