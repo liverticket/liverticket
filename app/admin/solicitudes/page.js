@@ -353,7 +353,7 @@ export default function AdminSolicitudesPage() {
           name: ticket.name,
           description: ticket.description,
           price: Number(ticket.price),
-          stock: ticket.unlimitedStock ? null : Number(ticket.stock),
+          stock: ticket.unlimitedStock ? null : ticket.stock,
           unlimitedStock: Boolean(ticket.unlimitedStock),
         })),
       };
@@ -588,7 +588,7 @@ export default function AdminSolicitudesPage() {
           name: ticket.name,
           description: ticket.description,
           price: Number(ticket.price),
-          stock: ticket.unlimitedStock ? null : Number(ticket.stock),
+          stock: ticket.unlimitedStock ? null : ticket.stock,
           unlimitedStock: Boolean(ticket.unlimitedStock),
         })),
       };
@@ -1693,7 +1693,7 @@ function TicketEditor({ tickets, onAdd, onRemove, onChange }) {
                   {!ticket.unlimitedStock ? (
                     <input
                       type="number"
-                      min="1"
+                      min="0"
                       placeholder="Ej: 100"
                       value={ticket.stock}
                       onChange={(e) =>

@@ -69,7 +69,7 @@ export async function POST(request, context) {
         !Number.isFinite(ticket.price) ||
         ticket.price <= 0 ||
         (!ticket.unlimitedStock &&
-          (!Number.isFinite(ticket.stock) || ticket.stock <= 0))
+          (!Number.isInteger(ticket.stock) || ticket.stock < 0))
     );
 
     if (invalidTicket) {

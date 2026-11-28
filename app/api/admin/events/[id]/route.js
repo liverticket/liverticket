@@ -22,7 +22,10 @@ function normalizeTicketTypes(ticketTypes = []) {
   return ticketTypes.map((ticket) => {
     const unlimitedStock = Boolean(ticket.unlimitedStock);
     const parsedPrice = Number(ticket.price);
-    const parsedStock = unlimitedStock ? null : Number(ticket.stock);
+    const parsedStock =
+      unlimitedStock || String(ticket.stock ?? "").trim() === ""
+        ? null
+        : Number(ticket.stock);
 
     return {
       id:
@@ -168,14 +171,14 @@ export async function PUT(request, { params }) {
         !Number.isFinite(Number(ticket.price)) ||
         Number(ticket.price) <= 0 ||
         (!ticket.unlimitedStock &&
-          (!Number.isFinite(Number(ticket.stock)) || Number(ticket.stock) <= 0))
+          (!Number.isInteger(ticket.stock) || ticket.stock < 0))
     );
 
     if (invalidTicket) {
       return NextResponse.json(
         {
           error:
-            "Cada tipo de entrada debe tener nombre, precio válido y stock válido, salvo que use stock ilimitado.",
+            `Revisa la entrada «${invalidTicket.name || "sin nombre"}». Debe tener nombre, precio mayor que cero y stock entero de 0 o más, o stock ilimitado.`,
         },
         { status: 400 }
       );
